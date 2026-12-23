@@ -3,6 +3,18 @@
     <string name="app_name">Sudoku</string>
     <string name="tagline">Unlimited puzzles, no internet needed</string>
 
+    <string name="sudoku">Sudoku</string>
+    <string name="calcudoku">Calcudoku</string>
+    <string name="sudoku_about">Fill every row, column and box with 1 to 9.</string>
+    <string name="calcudoku_about">Fill the grid using arithmetic clues (+, −, ×, ÷).</string>
+    <string name="cages_easy_about">4 × 4 grid with small groups</string>
+    <string name="cages_medium_about">5 × 5 grid with bigger groups</string>
+    <string name="cages_hard_about">6 × 6 grid, needs real deduction</string>
+    <string name="how_to">How to play</string>
+    <string name="got_it">Got it</string>
+    <string name="sudoku_rules">Fill the empty squares so that every row, every column and every 3 × 3 box contains each number from 1 to 9 once.\n\nTap a square, then tap a number. Turn on Notes to pencil in possible numbers. Numbers that break a rule turn red.</string>
+    <string name="calcudoku_rules">Use the numbers 1 to 4 on Easy, 1 to 5 on Medium and 1 to 6 on Hard. No number may repeat in a row or column.\n\nEach outlined group shows a target and an operation. Its numbers must make that target:\n\n6+  add up to 6\n2−  differ by 2\n12×  multiply to 12\n3÷  divide to give 3\n\nThe order does not matter: 1 and 3 work for 2−, either way round. A number may repeat inside a group if it is not in the same row or column. A target with no operation is simply that number.</string>
+
     <string name="easy">Easy</string>
     <string name="medium">Medium</string>
     <string name="hard">Hard</string>
@@ -14,6 +26,7 @@
     <string name="no_best">Won %1$d</string>
     <string name="wins_best">Won %1$d, best %2$s</string>
 
+    <string name="game_title">%1$s · %2$s</string>
     <string name="back">Back</string>
     <string name="undo">Undo</string>
     <string name="erase">Erase</string>
@@ -41,6 +54,12 @@
     <string name="cell_position">Row %1$d, column %2$d, %3$s</string>
     <string name="cell_empty">empty</string>
     <string name="cell_clue">%1$d, given</string>
-    <string name="cell_conflict">%1$d, repeated</string>
+    <string name="cell_conflict">%1$d, wrong</string>
     <string name="cell_notes">notes %1$s</string>
+    <string name="cell_in_cage">%1$s, %2$s in a group of %3$d</string>
+    <string name="cage_add">%1$d by adding</string>
+    <string name="cage_subtract">%1$d by subtracting</string>
+    <string name="cage_multiply">%1$d by multiplying</string>
+    <string name="cage_divide">%1$d by dividing</string>
+    <string name="cage_given">must be %1$d</string>
 </resources>

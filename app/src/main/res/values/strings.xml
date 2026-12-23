@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sudoku</string>
+    <string name="tagline">Unlimited puzzles, no internet needed</string>
+
+    <string name="easy">Easy</string>
+    <string name="medium">Medium</string>
+    <string name="hard">Hard</string>
+    <string name="easy_about">Plenty of clues, a relaxed solve</string>
+    <string name="medium_about">Fewer clues, look a little closer</string>
+    <string name="hard_about">Fewest clues, needs real deduction</string>
+    <string name="resume">Continue: %1$d%% done, %2$s</string>
+    <string name="no_wins">No wins yet</string>
+    <string name="no_best">Won %1$d</string>
+    <string name="wins_best">Won %1$d, best %2$s</string>
+
+    <string name="back">Back</string>
+    <string name="undo">Undo</string>
+    <string name="erase">Erase</string>
+    <string name="notes">Notes</string>
+    <string name="hint">Hint</string>
+    <string name="new_game">New</string>
+    <string name="time">Time %1$s</string>
+    <string name="digit_left">%1$d, %2$d left to place</string>
+
+    <string name="pick_cell">Tap a square first</string>
+    <string name="fixed_cell">That number is part of the puzzle</string>
+    <string name="cell_filled">Erase the number before adding notes</string>
+
+    <string name="new_title">Start a new puzzle?</string>
+    <string name="new_message">Your progress on this one will be lost.</string>
+    <string name="new_confirm">New puzzle</string>
+    <string name="cancel">Keep playing</string>
+
+    <string name="won_title">Solved!</string>
+    <string name="won_time">%1$s puzzle finished in %2$s.</string>
+    <string name="won_best">%1$s puzzle finished in %2$s. That is your best time!</string>
+    <string name="next_puzzle">Next puzzle</string>
+    <string name="home">Home</string>
+
+    <string name="cell_position">Row %1$d, column %2$d, %3$s</string>
+    <string name="cell_empty">empty</string>
+    <string name="cell_clue">%1$d, given</string>
+    <string name="cell_conflict">%1$d, repeated</string>
+    <string name="cell_notes">notes %1$s</string>
+</resources>

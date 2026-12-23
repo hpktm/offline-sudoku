@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="won_hints">
+        <item quantity="one">You used %1$d hint, so it does not count as a best time.</item>
+        <item quantity="other">You used %1$d hints, so it does not count as a best time.</item>
+    </plurals>
+</resources>

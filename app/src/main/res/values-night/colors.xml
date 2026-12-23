@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0F161E</color>
+    <color name="surface">#1A242F</color>
+    <color name="ink">#E6ECF2</color>
+    <color name="ink_soft">#9AABBC</color>
+    <color name="accent">#8DB9F5</color>
+    <color name="on_accent">#0B1F3A</color>
+    <color name="line_thin">#35434F</color>
+    <color name="line_thick">#8495A6</color>
+    <color name="cell_peer">#212F3E</color>
+    <color name="cell_same">#2C4A6E</color>
+    <color name="cell_selected">#3A659A</color>
+    <color name="cell_conflict">#5A2623</color>
+    <color name="conflict">#FFB4AB</color>
+    <color name="ripple">#338DB9F5</color>
+    <bool name="light_bars">false</bool>
+</resources>

@@ -35,22 +35,12 @@ public class ScreenTest {
     private final Context context = RuntimeEnvironment.getApplication();
 
     private ActivityController<GameActivity> open(Level level) {
-        return open(Kind.SUDOKU, level);
-    }
-
-    private ActivityController<GameActivity> open(Kind kind, Level level) {
         return Robolectric.buildActivity(GameActivity.class,
-                new Intent(context, GameActivity.class)
-                        .putExtra(GameActivity.KIND, kind.name()).putExtra(GameActivity.LEVEL, level.name())).setup();
+                new Intent(context, GameActivity.class).putExtra(GameActivity.LEVEL, level.name())).setup();
     }
 
     private Game seed(Level level) {
-        return seed(Kind.SUDOKU, level);
-    }
-
-    private Game seed(Kind kind, Level level) {
-        Game g = kind == Kind.SUDOKU ? new Generator(new Random(11)).create(level)
-                : new CageGenerator(new Random(11)).create(level);
+        Game g = new Generator(new Random(11)).create(level);
         new Store(context).save(g);
         return g;
     }
@@ -61,12 +51,11 @@ public class ScreenTest {
 
     private static void tapDigit(GameActivity a, int digit) {
         ViewGroup pad = a.findViewById(R.id.pad);
-        int perRow = ((ViewGroup) pad.getChildAt(0)).getChildCount();
-        ((ViewGroup) pad.getChildAt((digit - 1) / perRow)).getChildAt((digit - 1) % perRow).performClick();
+        ((ViewGroup) pad.getChildAt((digit - 1) / 5)).getChildAt((digit - 1) % 5).performClick();
     }
 
     private static void solve(GameActivity a, Game g) {
-        for (int i = 0; i < g.size * g.size; i++) {
+        for (int i = 0; i < 81; i++) {
             if (g.isClue(i)) continue;
             tapCell(a, i);
             tapDigit(a, g.solutionAt(i));
@@ -140,9 +129,9 @@ public class ScreenTest {
         MainActivity home = Robolectric.buildActivity(MainActivity.class).setup().get();
         ViewGroup levels = home.findViewById(R.id.levels);
         assertEquals("Continue: 2% done, 3:21",
-                ((TextView) levels.getChildAt(0).findViewById(R.id.about)).getText().toString());
+                ((TextView) levels.getChildAt(2).findViewById(R.id.about)).getText().toString());
         picture(home.getWindow().getDecorView(), "home");
-        levels.getChildAt(2).performClick();
+        levels.getChildAt(4).performClick();
         assertEquals("HARD", shadowOf(home).getNextStartedActivity().getStringExtra(GameActivity.LEVEL));
     }
 
@@ -156,13 +145,13 @@ public class ScreenTest {
         assertTrue(d.isShowing());
         assertTrue(shadowOf(d).getMessage().toString().contains("best time"));
         Store store = new Store(context);
-        assertEquals(1, store.wins(Kind.SUDOKU, Level.HARD));
-        assertEquals(65, store.best(Kind.SUDOKU, Level.HARD) / 1000);
+        assertEquals(1, store.wins(Level.HARD));
+        assertEquals(65, store.best(Level.HARD) / 1000);
 
         d.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         shadowOf(Looper.getMainLooper()).idle();
-        assertFalse(store.game(Kind.SUDOKU, Level.HARD).isSolved());
-        assertFalse(store.game(Kind.SUDOKU, Level.HARD).save().startsWith(g.save()));
+        assertFalse(store.game(Level.HARD).isSolved());
+        assertFalse(store.game(Level.HARD).save().startsWith(g.save()));
     }
 
     @Test public void hintedWinIsNotABestTime() {
@@ -170,8 +159,8 @@ public class ScreenTest {
         GameActivity a = open(Level.EASY).get();
         for (int i = 0; i < 41; i++) a.findViewById(R.id.hint).performClick();
         assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing());
-        assertEquals(1, new Store(context).wins(Kind.SUDOKU, Level.EASY));
-        assertEquals(0, new Store(context).best(Kind.SUDOKU, Level.EASY));
+        assertEquals(1, new Store(context).wins(Level.EASY));
+        assertEquals(0, new Store(context).best(Level.EASY));
     }
 
     @Test public void leavingSavesEachLevelSeparately() {
@@ -183,7 +172,7 @@ public class ScreenTest {
             c.pause().stop().destroy();
         }
         for (Level level : Level.values()) {
-            Game g = new Store(context).game(Kind.SUDOKU, level);
+            Game g = new Store(context).game(level);
             assertTrue(g.isStarted());
             assertTrue(g.percentDone() > 0);
         }
@@ -195,12 +184,12 @@ public class ScreenTest {
         tapCell(c.get(), blank(g, 0));
         tapDigit(c.get(), g.solutionAt(blank(g, 0)));
         c.recreate();
-        assertEquals(1, new Store(context).game(Kind.SUDOKU, Level.EASY).percentDone() > 0 ? 1 : 0);
+        assertEquals(1, new Store(context).game(Level.EASY).percentDone() > 0 ? 1 : 0);
         c.get().findViewById(R.id.undo).performClick();
         solve(c.get(), g);
         c.recreate();
         assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing());
-        assertEquals(1, new Store(context).wins(Kind.SUDOKU, Level.EASY));
+        assertEquals(1, new Store(context).wins(Level.EASY));
     }
 
     @Test public void newPuzzleAsksBeforeDiscardingProgress() {
@@ -213,68 +202,7 @@ public class ScreenTest {
         assertEquals("Start a new puzzle?", shadowOf(d).getTitle().toString());
         d.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
         a.findViewById(R.id.undo).performClick();
-        assertEquals("Sudoku · Easy", ((TextView) a.findViewById(R.id.level)).getText().toString());
-    }
-
-    private void playCagesAndShoot(Level level, String name) throws Exception {
-        Game g = seed(Kind.CALCUDOKU, level);
-        GameActivity a = open(Kind.CALCUDOKU, level).get();
-        int n = g.size;
-        for (int i = 0; i < n + 1; i++) {
-            tapCell(a, i);
-            tapDigit(a, g.solutionAt(i));
-        }
-        tapCell(a, n * n - 1);
-        tapDigit(a, g.solutionAt(n * n - 1));
-        tapCell(a, n * n - 2);
-        tapDigit(a, g.solutionAt(n * n - 1));
-        a.findViewById(R.id.notes).performClick();
-        tapCell(a, 2 * n);
-        for (int d = 1; d <= n; d++) tapDigit(a, d);
-        tapCell(a, 2 * n + 1);
-        tapDigit(a, 1);
-        tapDigit(a, 3);
-        ViewGroup pad = a.findViewById(R.id.pad);
-        assertEquals(1, pad.getChildCount());
-        assertEquals(n + 1, ((ViewGroup) pad.getChildAt(0)).getChildCount());
-        picture(a.getWindow().getDecorView(), name);
-    }
-
-    @Test public void cagesEasy() throws Exception { playCagesAndShoot(Level.EASY, "cages-easy"); }
-    @Test public void cagesHard() throws Exception { playCagesAndShoot(Level.HARD, "cages-hard"); }
-
-    @Test @Config(qualifiers = "w320dp-h568dp-night-xhdpi")
-    public void cagesSmallDark() throws Exception { playCagesAndShoot(Level.HARD, "cages-small-dark"); }
-
-    @Test @Config(qualifiers = "w740dp-h360dp-land-xhdpi")
-    public void cagesLandscape() throws Exception { playCagesAndShoot(Level.MEDIUM, "cages-land"); }
-
-    @Test public void calcudokuCanBeChosenPlayedAndWonWithoutTouchingSudoku() throws Exception {
-        MainActivity home = Robolectric.buildActivity(MainActivity.class).setup().get();
-        home.findViewById(R.id.tab_calcudoku).performClick();
-        assertEquals(Kind.CALCUDOKU, new Store(context).lastKind());
-        picture(home.getWindow().getDecorView(), "home-cages");
-        home.findViewById(R.id.how_to).performClick();
-        assertTrue(shadowOf(ShadowAlertDialog.getLatestAlertDialog()).getMessage().toString().contains("12×"));
-        ((ViewGroup) home.findViewById(R.id.levels)).getChildAt(1).performClick();
-        assertEquals("CALCUDOKU",
-                shadowOf(home).getNextStartedActivity().getStringExtra(GameActivity.KIND));
-
-        for (Level level : Level.values()) {
-            String sudoku = seed(level).save();
-            Game g = seed(Kind.CALCUDOKU, level);
-            ActivityController<GameActivity> c = open(Kind.CALCUDOKU, level);
-            tapCell(c.get(), 0);
-            tapDigit(c.get(), g.solutionAt(0));
-            c.recreate();
-            c.get().findViewById(R.id.undo).performClick();
-            solve(c.get(), g);
-            assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing());
-            Store store = new Store(context);
-            assertEquals(1, store.wins(Kind.CALCUDOKU, level));
-            assertEquals(0, store.wins(Kind.SUDOKU, level));
-            assertEquals(sudoku, store.game(Kind.SUDOKU, level).save());
-        }
+        assertEquals(0, ((TextView) a.findViewById(R.id.level)).getText().toString().compareTo("Easy"));
     }
 
     @Test public void appCannotUseTheInternet() throws Exception {

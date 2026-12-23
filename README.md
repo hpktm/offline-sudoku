@@ -1,21 +1,11 @@
 # Sudoku (offline Android app)
 
-Unlimited number puzzles in three levels, with no internet permission, ads, accounts or play limits.
+Unlimited Sudoku in three levels, with no internet permission, ads, accounts or play limits.
 Runs on Android 8.0 (API 26) and newer.
-
-## Sudoku
 
 - **Easy**: 40-42 clues. **Medium**: 30-32 clues. Both need only singles.
 - **Hard**: 25-27 clues, and singles alone will not finish it.
-
-## Calcudoku
-
-Fill the grid using arithmetic clues (+, −, ×, ÷). No number repeats in a row or column, and each
-outlined group must make its target.
-
-- **Easy**: 4 × 4. **Medium**: 5 × 5. **Hard**: 6 × 6, and it needs harder deductions.
-
-Puzzles for both games are generated on the phone. Each has one solution and never needs guessing.
+- Puzzles are generated on the phone. Each has one solution and never needs guessing.
 
 ## Build
 
@@ -26,9 +16,8 @@ Open this folder in Android Studio and press Run, or with the Android SDK instal
 
 ## Code
 
-- `Generator`, `Solver`: sudoku creation and difficulty
-- `CageGenerator`, `CageSolver`, `Cage`: the same for calcudoku
-- `Game`: moves, notes, undo, hints, saving; `SudokuGame` and `CageGame` add each game's rules
+- `Generator`, `Solver`, `Level`: puzzle creation and difficulty
+- `Game`: moves, notes, undo, hints, saving
 - `MainActivity`, `GameActivity`, `BoardView`, `Store`: screens and storage
 
 ## Before publishing to Google Play

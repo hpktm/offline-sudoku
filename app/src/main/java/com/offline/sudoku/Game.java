@@ -8,44 +8,24 @@ import java.util.Iterator;
 import java.util.List;
 
 /** One puzzle in play. Plain Java so it can be tested without a device. */
-abstract class Game {
-    final Kind kind;
+final class Game {
     final Level level;
-    /** Squares per side. */
-    final int size;
     long elapsedMs;
     int hints;
 
     private final int[] puzzle;
     private final int[] solution;
     private final int[] values;
-    private final int[] notes;
-    private final int[][] peers;
+    private final int[] notes = new int[81];
     /** Each move is a flat list of (cell, previous value, previous notes). */
     private final Deque<int[]> undo = new ArrayDeque<>();
 
-    Game(Kind kind, Level level, int size, int[] puzzle, int[] solution) {
-        this.kind = kind;
+    Game(Level level, int[] puzzle, int[] solution) {
         this.level = level;
-        this.size = size;
-        this.notes = new int[puzzle.length];
         this.puzzle = puzzle;
         this.solution = solution;
         this.values = puzzle.clone();
-        this.peers = new int[puzzle.length][];
-        for (int a = 0; a < peers.length; a++) {
-            int[] found = new int[peers.length];
-            int n = 0;
-            for (int b = 0; b < peers.length; b++) if (a != b && arePeers(a, b)) found[n++] = b;
-            peers[a] = java.util.Arrays.copyOf(found, n);
-        }
     }
-
-    /** True if the two cells may not hold the same digit. */
-    abstract boolean arePeers(int a, int b);
-
-    /** The next cell that can be worked out from these values, or -1. */
-    abstract int nextCell(int[] values);
 
     boolean isClue(int cell) {
         return puzzle[cell] != 0;
@@ -67,15 +47,15 @@ abstract class Game {
         return solution[cell];
     }
 
-    /** True if the cell breaks a rule, such as repeating a digit in its row. */
+    /** True if the same digit appears again in this cell's row, column or box. */
     boolean isConflict(int cell) {
         if (values[cell] == 0) return false;
-        for (int p : peers[cell]) if (values[p] == values[cell]) return true;
+        for (int p : Solver.PEERS[cell]) if (values[p] == values[cell]) return true;
         return false;
     }
 
     int remaining(int digit) {
-        int n = size;
+        int n = 9;
         for (int v : values) if (v == digit) n--;
         return Math.max(0, n);
     }
@@ -90,7 +70,7 @@ abstract class Game {
 
     int percentDone() {
         int blanks = 0, filled = 0;
-        for (int i = 0; i < values.length; i++) {
+        for (int i = 0; i < 81; i++) {
             if (isClue(i)) continue;
             blanks++;
             if (values[i] != 0) filled++;
@@ -110,11 +90,11 @@ abstract class Game {
         int bit = 1 << (digit - 1);
         List<Integer> touched = new ArrayList<>();
         touched.add(cell);
-        for (int p : peers[cell]) if ((notes[p] & bit) != 0) touched.add(p);
+        for (int p : Solver.PEERS[cell]) if ((notes[p] & bit) != 0) touched.add(p);
         remember(touched);
         values[cell] = digit;
         notes[cell] = 0;
-        for (int p : peers[cell]) notes[p] &= ~bit;
+        for (int p : Solver.PEERS[cell]) notes[p] &= ~bit;
     }
 
     boolean toggleNote(int cell, int digit) {
@@ -148,11 +128,11 @@ abstract class Game {
      */
     int hint(int selected) {
         int cell = selected >= 0 && values[selected] != solution[selected] ? selected : -1;
-        for (int i = 0; i < values.length && cell < 0; i++) {
+        for (int i = 0; i < 81 && cell < 0; i++) {
             if (values[i] != 0 && values[i] != solution[i]) cell = i;
         }
-        if (cell < 0) cell = nextCell(values);
-        for (int i = 0; i < values.length && cell < 0; i++) if (values[i] == 0) cell = i;
+        if (cell < 0) cell = Solver.nextCell(values);
+        for (int i = 0; i < 81 && cell < 0; i++) if (values[i] == 0) cell = i;
         if (cell < 0) return -1;
         put(cell, solution[cell]);
         hints++;
@@ -187,19 +167,11 @@ abstract class Game {
         if (text == null) return null;
         try {
             String[] p = text.split("\\|", -1);
-            // Arithmetic puzzles have one more part, listing their cages.
-            boolean cages = p.length > 8;
-            int[] puzzle = split(p[3], cages ? -1 : 81);
-            int cells = puzzle.length;
-            Level level = Level.valueOf(p[0]);
-            int[] solution = split(p[4], cells);
-            Game g = cages
-                    ? new CageGame(level, puzzle, solution, CageGame.loadCages(p[8]))
-                    : new SudokuGame(level, puzzle, solution);
+            Game g = new Game(Level.valueOf(p[0]), split(p[3], 81), split(p[4], 81));
             g.elapsedMs = Long.parseLong(p[1]);
             g.hints = Integer.parseInt(p[2]);
-            System.arraycopy(split(p[5], cells), 0, g.values, 0, cells);
-            System.arraycopy(split(p[6], cells), 0, g.notes, 0, cells);
+            System.arraycopy(split(p[5], 81), 0, g.values, 0, 81);
+            System.arraycopy(split(p[6], 81), 0, g.notes, 0, 81);
             if (!p[7].isEmpty()) for (String m : p[7].split(";")) g.undo.push(split(m, -1));
             return g;
         } catch (RuntimeException e) {
@@ -207,14 +179,14 @@ abstract class Game {
         }
     }
 
-    static void join(StringBuilder s, int[] a) {
+    private static void join(StringBuilder s, int[] a) {
         for (int i = 0; i < a.length; i++) {
             if (i > 0) s.append(',');
             s.append(a[i]);
         }
     }
 
-    static int[] split(String text, int length) {
+    private static int[] split(String text, int length) {
         String[] parts = text.split(",");
         if (length >= 0 && parts.length != length) throw new IllegalArgumentException("bad length");
         int[] a = new int[parts.length];

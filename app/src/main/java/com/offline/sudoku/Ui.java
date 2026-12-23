@@ -17,10 +17,6 @@ final class Ui {
         }
     }
 
-    static int name(Kind kind) {
-        return kind == Kind.SUDOKU ? R.string.sudoku : R.string.calcudoku;
-    }
-
     static String time(long ms) {
         long s = ms / 1000;
         return s < 3600

@@ -15,7 +15,7 @@ final class Generator {
             int[] solution = new int[81];
             fill(solution, new int[27], 0);
             int[] puzzle = dig(solution, level);
-            if (puzzle != null) return new SudokuGame(level, puzzle, solution);
+            if (puzzle != null) return new Game(level, puzzle, solution);
         }
     }
 

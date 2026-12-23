@@ -20,7 +20,6 @@ import java.util.Random;
 
 /** Plays one puzzle. The game is saved whenever the screen is left, so nothing is ever lost. */
 public final class GameActivity extends Activity {
-    static final String KIND = "kind";
     static final String LEVEL = "level";
     private static final String SELECTED = "selected";
     private static final String NOTES = "notes";
@@ -34,9 +33,7 @@ public final class GameActivity extends Activity {
     private View notesButton;
     private AlertDialog dialog;
     private Toast toast;
-    private Kind kind;
     private Level level;
-    private int size;
     private Game game;
     private int selected = -1;
     private boolean notesMode;
@@ -50,13 +47,10 @@ public final class GameActivity extends Activity {
         Ui.padForSystemBars(findViewById(R.id.root));
         store = new Store(this);
         level = Level.valueOf(getIntent().getStringExtra(LEVEL));
-        kind = Kind.valueOf(getIntent().getStringExtra(KIND));
-        size = kind == Kind.SUDOKU ? 9 : CageGenerator.size(level);
         board = findViewById(R.id.board);
         timer = findViewById(R.id.timer);
         notesButton = findViewById(R.id.notes);
-        ((TextView) findViewById(R.id.level)).setText(
-                getString(R.string.game_title, getString(Ui.name(kind)), getString(Ui.name(level))));
+        ((TextView) findViewById(R.id.level)).setText(Ui.name(level));
         buildPad();
 
         board.setOnSelect(this::select);
@@ -71,7 +65,7 @@ public final class GameActivity extends Activity {
         if (state != null) selected = state.getInt(SELECTED, -1);
         setNotesMode(state != null && state.getBoolean(NOTES));
 
-        game = store.game(kind, level);
+        game = store.game(level);
         if (game == null || (game.isSolved() && state == null)) {
             newGame();
         } else {
@@ -83,12 +77,9 @@ public final class GameActivity extends Activity {
     private void buildPad() {
         LinearLayout pad = findViewById(R.id.pad);
         float dp = getResources().getDisplayMetrics().density;
-        int keys = size + 1;
-        // Small grids fit all their keys in one row.
-        int perRow = size == 9 ? 5 : keys;
         LinearLayout row = null;
-        for (int i = 1; i <= keys; i++) {
-            if ((i - 1) % perRow == 0) {
+        for (int i = 1; i <= 10; i++) {
+            if (i % 5 == 1) {
                 row = new LinearLayout(this);
                 row.setBaselineAligned(false);
                 pad.addView(row);
@@ -96,7 +87,7 @@ public final class GameActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Math.round(56 * dp), 1);
             int gap = Math.round(3 * dp);
             lp.setMargins(gap, gap, gap, gap);
-            if (i == keys) {
+            if (i == 10) {
                 ImageButton erase = new ImageButton(this);
                 erase.setImageResource(R.drawable.ic_erase);
                 erase.setColorFilter(getColor(R.color.ink));
@@ -131,7 +122,7 @@ public final class GameActivity extends Activity {
     }
 
     private void press(int digit) {
-        if (!playing() || digit > size) return;
+        if (!playing()) return;
         if (selected < 0) {
             say(R.string.pick_cell);
         } else if (game.isClue(selected)) {
@@ -191,8 +182,7 @@ public final class GameActivity extends Activity {
 
     private void newGame() {
         // Takes a few milliseconds, so there is no need for a loading screen.
-        game = kind == Kind.SUDOKU ? new Generator(new Random()).create(level)
-                : new CageGenerator(new Random()).create(level);
+        game = new Generator(new Random()).create(level);
         store.save(game);
         selected = -1;
         setNotesMode(false);
@@ -226,7 +216,7 @@ public final class GameActivity extends Activity {
 
     private void refresh() {
         board.show(game, selected);
-        for (int d = 1; d <= size; d++) {
+        for (int d = 1; d <= 9; d++) {
             int left = game.remaining(d);
             SpannableString s = new SpannableString(d + "\n" + (left == 0 ? " " : left));
             s.setSpan(new RelativeSizeSpan(0.5f), 1, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -299,10 +289,10 @@ public final class GameActivity extends Activity {
         }
         int from = Math.max(selected, 0);
         switch (code) {
-            case KeyEvent.KEYCODE_DPAD_LEFT: select(from / size * size + (from + size - 1) % size); return true;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: select(from / size * size + (from + 1) % size); return true;
-            case KeyEvent.KEYCODE_DPAD_UP: select((from + size * (size - 1)) % (size * size)); return true;
-            case KeyEvent.KEYCODE_DPAD_DOWN: select((from + size) % (size * size)); return true;
+            case KeyEvent.KEYCODE_DPAD_LEFT: select(from / 9 * 9 + (from + 8) % 9); return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: select(from / 9 * 9 + (from + 1) % 9); return true;
+            case KeyEvent.KEYCODE_DPAD_UP: select((from + 72) % 81); return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN: select((from + 9) % 81); return true;
             case KeyEvent.KEYCODE_DEL:
             case KeyEvent.KEYCODE_FORWARD_DEL: erase(); return true;
             case KeyEvent.KEYCODE_N: setNotesMode(!notesMode); return true;

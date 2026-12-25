@@ -4,8 +4,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 
 /** One puzzle in play. Plain Java so it can be tested without a device. */
 final class Game {
@@ -52,6 +54,25 @@ final class Game {
         if (values[cell] == 0) return false;
         for (int p : Solver.PEERS[cell]) if (values[p] == values[cell]) return true;
         return false;
+    }
+
+    /** True if the player's entry is not the digit that belongs here. */
+    boolean isWrong(int cell) {
+        return values[cell] != 0 && values[cell] != solution[cell];
+    }
+
+    /** The cells of every correctly completed row, column and box that this cell is in. */
+    Set<Integer> completedAround(int cell) {
+        Set<Integer> done = new HashSet<>();
+        for (int[] unit : Solver.UNITS) {
+            boolean here = false, correct = true;
+            for (int c : unit) {
+                here |= c == cell;
+                correct &= values[c] == solution[c];
+            }
+            if (here && correct) for (int c : unit) done.add(c);
+        }
+        return done;
     }
 
     int remaining(int digit) {

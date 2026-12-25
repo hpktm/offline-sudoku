@@ -115,6 +115,36 @@ public class EngineTest {
         fail();
     }
 
+    @Test public void wrongEntriesAreFlaggedEvenWithoutARepeat() {
+        Game g = new Generator(new Random(1)).create(Level.HARD);
+        for (int cell = 0; cell < 81; cell++) {
+            assertFalse(g.isWrong(cell));
+            if (g.isClue(cell)) continue;
+            for (int d = 1; d <= 9; d++) {
+                g.enter(cell, d);
+                assertEquals(d != g.solutionAt(cell), g.isWrong(cell));
+            }
+            g.erase(cell);
+        }
+    }
+
+    @Test public void onlyCorrectlyFilledUnitsAreComplete() {
+        Game g = new Generator(new Random(1)).create(Level.HARD);
+        int last = -1;
+        for (int c = 0; c < 9; c++) {
+            if (g.isClue(c)) continue;
+            g.enter(c, g.solutionAt(c));
+            last = c;
+        }
+        Set<Integer> row = new HashSet<>();
+        for (int c = 0; c < 9; c++) row.add(c);
+        assertEquals(row, g.completedAround(last));
+        g.enter(last, g.solutionAt(last) % 9 + 1);
+        assertTrue(g.completedAround(last).isEmpty());
+        while (!g.isSolved()) g.hint(-1);
+        assertEquals(21, g.completedAround(last).size());
+    }
+
     @Test public void everyMoveCanBeUndoneEvenAfterSaving() {
         Random r = new Random(3);
         Game g = new Generator(r).create(Level.MEDIUM);

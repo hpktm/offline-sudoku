@@ -41,6 +41,7 @@
     <string name="cell_position">Row %1$d, column %2$d, %3$s</string>
     <string name="cell_empty">empty</string>
     <string name="cell_clue">%1$d, given</string>
+    <string name="cell_wrong">%1$d, wrong</string>
     <string name="cell_conflict">%1$d, repeated</string>
     <string name="cell_notes">notes %1$s</string>
 </resources>

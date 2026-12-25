@@ -149,7 +149,9 @@ public final class GameActivity extends Activity {
         afterMove();
     }
 
+    /** Call after a digit goes into the selected cell. */
     private void afterMove() {
+        int cell = selected;
         if (game.isSolved()) {
             addElapsed();
             selected = -1;
@@ -160,6 +162,7 @@ public final class GameActivity extends Activity {
         } else {
             refresh();
         }
+        if (cell >= 0) board.highlight(game.completedAround(cell));
     }
 
     private void setNotesMode(boolean on) {

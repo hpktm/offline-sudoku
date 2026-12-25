@@ -12,6 +12,7 @@
     <color name="cell_same">#2C4A6E</color>
     <color name="cell_selected">#3A659A</color>
     <color name="cell_conflict">#5A2623</color>
+    <color name="cell_complete">#2B6B40</color>
     <color name="conflict">#FFB4AB</color>
     <color name="ripple">#338DB9F5</color>
     <bool name="light_bars">false</bool>

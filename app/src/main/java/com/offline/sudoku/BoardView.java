@@ -14,6 +14,8 @@ public final class BoardView extends ViewGroup {
         void onSelect(int cell);
     }
 
+    static final long HIGHLIGHT_MS = 1000;
+
     private final CellView[] cells = new CellView[81];
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float density = getResources().getDisplayMetrics().density;
@@ -35,6 +37,11 @@ public final class BoardView extends ViewGroup {
         this.game = game;
         this.selected = selected;
         for (CellView c : cells) c.refresh();
+    }
+
+    /** Briefly highlights cells, such as a row that was just completed. */
+    void highlight(Iterable<Integer> which) {
+        for (int i : which) cells[i].highlight();
     }
 
     @Override
@@ -84,6 +91,8 @@ public final class BoardView extends ViewGroup {
 
     private final class CellView extends View {
         final int index;
+        private final Runnable endHighlight = this::endHighlight;
+        private boolean highlighted;
 
         CellView(Context context, int index) {
             super(context);
@@ -92,7 +101,21 @@ public final class BoardView extends ViewGroup {
             setDefaultFocusHighlightEnabled(false);
         }
 
+        void highlight() {
+            highlighted = true;
+            removeCallbacks(endHighlight);
+            postDelayed(endHighlight, HIGHLIGHT_MS);
+            invalidate();
+        }
+
+        private void endHighlight() {
+            highlighted = false;
+            invalidate();
+        }
+
         void refresh() {
+            // Undoing or erasing part of a completed line ends its highlight early.
+            if (highlighted && game.completedAround(index).isEmpty()) highlighted = false;
             setSelected(index == selected);
             setContentDescription(describe());
             invalidate();
@@ -103,7 +126,8 @@ public final class BoardView extends ViewGroup {
             int v = game.value(index);
             String what;
             if (v != 0) {
-                what = game.isConflict(index) ? getContext().getString(R.string.cell_conflict, v)
+                what = game.isWrong(index) ? getContext().getString(R.string.cell_wrong, v)
+                        : game.isConflict(index) ? getContext().getString(R.string.cell_conflict, v)
                         : game.isClue(index) ? getContext().getString(R.string.cell_clue, v)
                         : String.valueOf(v);
             } else if (game.hasNotes(index)) {
@@ -117,6 +141,8 @@ public final class BoardView extends ViewGroup {
         }
 
         private int background() {
+            if (highlighted) return R.color.cell_complete;
+            if (game.isWrong(index)) return R.color.cell_conflict;
             if (index == selected) return R.color.cell_selected;
             int v = game.value(index);
             if (game.isConflict(index)) return R.color.cell_conflict;
@@ -135,13 +161,22 @@ public final class BoardView extends ViewGroup {
             }
             canvas.drawColor(getContext().getColor(background()));
             float w = getWidth(), h = getHeight();
+            if (index == selected && game.isWrong(index)) {
+                // The red background hides the usual selection color, so outline the cell instead.
+                float edge = 3 * density;
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(edge);
+                paint.setColor(getContext().getColor(R.color.conflict));
+                canvas.drawRect(edge / 2, edge / 2, w - edge / 2, h - edge / 2, paint);
+                paint.setStyle(Paint.Style.FILL);
+            }
             paint.setTextAlign(Paint.Align.CENTER);
             int v = game.value(index);
             if (v != 0) {
                 boolean clue = game.isClue(index);
                 paint.setTypeface(clue ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-                paint.setColor(getContext().getColor(game.isConflict(index) ? R.color.conflict
-                        : clue || index == selected ? R.color.ink : R.color.accent));
+                paint.setColor(getContext().getColor(game.isWrong(index) ? R.color.conflict
+                        : clue || index == selected || highlighted ? R.color.ink : R.color.accent));
                 text(canvas, v, w / 2, h / 2, h * 0.62f);
             } else {
                 paint.setTypeface(Typeface.DEFAULT);

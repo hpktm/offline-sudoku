@@ -107,6 +107,60 @@ public class ScreenTest {
         picture(a.getWindow().getDecorView(), name);
     }
 
+    private static int color(GameActivity a, int cell) {
+        View v = ((ViewGroup) a.findViewById(R.id.board)).getChildAt(cell);
+        Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+        v.draw(new Canvas(b));
+        return b.getPixel(v.getWidth() / 8, v.getHeight() / 8);
+    }
+
+    private void completeARow(String name) throws Exception {
+        Game g = seed(Level.EASY);
+        GameActivity a = open(Level.EASY).get();
+        int green = a.getColor(R.color.cell_complete), red = a.getColor(R.color.cell_conflict);
+        int wrong = 80;
+        while (g.isClue(wrong)) wrong--;
+        tapCell(a, wrong);
+        tapDigit(a, g.solutionAt(wrong) % 9 + 1);
+        assertEquals(red, color(a, wrong));
+        picture(a.getWindow().getDecorView(), name + "-wrong");
+        for (int c = 0; c < 9; c++) {
+            if (g.isClue(c)) continue;
+            tapCell(a, c);
+            tapDigit(a, g.solutionAt(c));
+        }
+        for (int c = 0; c < 9; c++) assertEquals(green, color(a, c));
+        assertEquals(red, color(a, wrong));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900));
+        assertEquals(green, color(a, 0));
+        picture(a.getWindow().getDecorView(), name + "-row");
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+        for (int c = 0; c < 9; c++) assertNotEquals(green, color(a, c));
+        assertEquals(red, color(a, wrong));
+    }
+
+    @Test public void wrongIsRedAndACompletedRowIsHighlightedForASecond() throws Exception {
+        completeARow("mark");
+    }
+
+    @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi")
+    public void marksInTheDark() throws Exception { completeARow("mark-dark"); }
+
+    @Test public void undoEndsTheHighlight() {
+        Game g = seed(Level.EASY);
+        GameActivity a = open(Level.EASY).get();
+        int last = -1;
+        for (int c = 0; c < 9; c++) {
+            if (g.isClue(c)) continue;
+            tapCell(a, last = c);
+            tapDigit(a, g.solutionAt(c));
+        }
+        int green = a.getColor(R.color.cell_complete);
+        assertEquals(green, color(a, last));
+        a.findViewById(R.id.undo).performClick();
+        assertNotEquals(green, color(a, last));
+    }
+
     @Test public void phone() throws Exception { playAndShoot("game"); }
 
     @Test @Config(qualifiers = "w411dp-h891dp-night-xhdpi")
